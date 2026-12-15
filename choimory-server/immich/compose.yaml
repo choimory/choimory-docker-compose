@@ -23,7 +23,12 @@ services:
 
     # 공식 이미지는 컨테이너 내부 root로 실행되므로 사진 파일은 root 소유로 생성된다. (다른 계정에서 읽기는 가능)
     volumes:
-      - ${UPLOAD_LOCATION}:/data
+      # DAS 미마운트 시 누락된 사진 저장 경로를 SSD에 자동 생성하지 않는다.
+      - type: bind
+        source: ${UPLOAD_LOCATION}
+        target: /data
+        bind:
+          create_host_path: false
       - /etc/localtime:/etc/localtime:ro
 
     env_file:

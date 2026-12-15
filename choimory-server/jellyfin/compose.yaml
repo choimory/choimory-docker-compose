@@ -43,7 +43,13 @@ services:
       - /data/apps/jellyfin/config:/config
       - /data/apps/jellyfin/cache:/cache
       # 미디어 원본은 Jellyfin이 수정하지 않도록 읽기 전용으로 마운트한다. 메타데이터는 /config에 저장된다.
-      - /data/storage/media:/media:ro
+      # DAS 미마운트 시 누락된 미디어 저장 경로를 SSD에 자동 생성하지 않는다.
+      - type: bind
+        source: /data/storage/media
+        target: /media
+        read_only: true
+        bind:
+          create_host_path: false
 
     environment:
       TZ: Asia/Seoul
