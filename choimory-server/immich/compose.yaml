@@ -6,8 +6,9 @@
 # 접속: LAN, Tailscale (http://<서버 IP>:2283), 계정은 Immich 앱 안에서 관리
 #
 # 사진 저장소
-#   /data/storage/photos/immich   : Immich 자체 관리 저장소 (RW)
-#   /data/storage/photos/external : 사용자 직접 관리 저장소 (RO)
+#   /data/storage/immich : Immich 자체 관리 저장소 (RW)
+#   /data/storage/photos : 사용자 직접 관리 저장소 (RO)
+#   /data/storage/TT : 별도 계정의 사용자 직접 관리 저장소 (RO)
 #
 # 사전 준비
 #   mkdir -p /data/apps/immich/{postgres,model-cache}
@@ -18,7 +19,7 @@ name: immich
 services:
   # API 서버 + 웹 화면.
   # 업로드된 사진은 UPLOAD_LOCATION에 저장된다.
-  # 사용자 관리 사진은 EXTERNAL_LIBRARY_LOCATION에서 읽는다.
+  # 사용자 관리 사진은 EXTERNAL_LIBRARY_LOCATION 및 TT_LIBRARY_LOCATION에서 읽는다.
   immich-server:
     container_name: immich_server
     image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION}
@@ -46,6 +47,18 @@ services:
       - type: bind
         source: ${EXTERNAL_LIBRARY_LOCATION}
         target: /external
+        read_only: true
+        bind:
+          create_host_path: false
+
+      # TT 사용자 직접 관리 사진 저장소 (External Library)
+      # 기존 사용자 계정의 사진 저장소와 분리하여 관리한다.
+      # 원본 파일은 Samba 등으로 관리하며 Immich는 읽기 전용으로 접근한다.
+      # Immich 관리자 화면에서 별도 계정을 소유자로 지정하고,
+      # /external-tt를 External Library 경로로 등록한다.
+      - type: bind
+        source: ${TT_LIBRARY_LOCATION}
+        target: /external-tt
         read_only: true
         bind:
           create_host_path: false
